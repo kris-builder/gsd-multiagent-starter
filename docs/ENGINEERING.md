@@ -44,7 +44,7 @@
 - **Fresh Developer**：仅注入简短英文动作指令 + `AGENTS.md` + `.planning/STATE.md` + 对应 1 份 `docs/specs/` + 当前 `tickets/<NN>-<slug>.md`（按其「必读文档指针」的精准行号切片读取 `docs/` 大文档），**严禁读取 `.archive/`、`.planning/backlog/` 与无关旧历史**。
 - **Fresh Reviewer**：仅注入 `AGENTS.md` + `.planning/STATE.md` + 当前 `tickets/<NN>-<slug>.md` + `SUMMARY.md` + 对应 Spec 验收标准 + `git diff <base>..<head>`；核查文档/STATE 同步门禁并将审查发现以**无 BOM UTF-8** 写入 `VERIFICATION.md`，仅向主协调者返回 3 行以内结论。
 - **Fix Developer**：仅注入当前 `tickets/<NN>-<slug>.md`、`VERIFICATION.md`（直接读审查发现）与隔离工作树路径，按分层测试规则回归并把结果写回 `SUMMARY.md`。
-- **Orchestrator（总调度）**：只维护里程碑、Dependency Wave、切片状态与分支/工作树映射；**严禁在主会话直接阅读全量编译、测试或 E2E 日志**，排错一律委派子 Agent 并只接收 5 行以内根因结论。
+- **Orchestrator（总调度）**：只维护里程碑、Dependency Wave、切片状态与分支/工作树映射；**严禁在主会话直接阅读全量编译、测试或 E2E 日志**，排错一律委派子 Agent 并只接收 5 行以内根因结论。每阶段收尾时，必须自动复盘上一阶段是否存在**流程需优化项、消耗超预期或质量不达标**，并输出可落地的优化建议。
 - **UTF-8 文件化交接**：禁止通过 CLI/Shell 管道直接传递大段中文审查或返修指令，防止编码乱码或截断；统一以无 BOM UTF-8 写入阶段文档。
 
 ## 日志重定向与返修分层纪律
@@ -86,4 +86,4 @@
 
 - **初轮、审查、返修分会话**：不靠超长单对话硬撑；仅在**定向复审**且未改动核心架构时，优先复用一审 Reviewer 会话（仅投喂返修 Diff 与回归清单），避免冷启动重复加载 Spec。
 - **阶段切换必压缩**：每合并 1 个 PR 或主协调者上下文接近 40 轮时，立即执行压缩（如 `/compact`）或开启新会话，防止未命中缓存 Input 滚雪球膨胀。
-- **收尾与归档**：阶段合并后及时将阶段目录移入 `.archive/phases/`，清理隔离工作树与临时分支，并按需填写 `.planning/templates/cost-audit.md` 进行成本复盘。
+- **阶段自动复盘与归档（必做）**：每个阶段跑完合入后，Orchestrator 必须自动对照 `.planning/templates/cost-audit.md` 完成三项复盘并给出优化建议：① **流程优化**（是否存在交接摩擦、切片过粗/过细或门禁漏检）、② **消耗控制**（Token/轮次/模型档位是否超预期及缓存命中情况）、③ **质量达标**（返修轮次、有效审查发现率与遗留缺陷）；复盘结论随阶段目录一并归档至 `.archive/phases/`，同时清理隔离工作树与临时分支。
